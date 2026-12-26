@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Local only: every request stays on this origin (no CDN, no analytics, no external calls). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>P3 team03 · 간/췌장 종양 3D 비교 뷰어 (로컬 전용)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="title">
+    <h1>간·췌장 종양 3D 비교 뷰어</h1>
+    <span class="badge">로컬 전용 · 비식별 · CC BY-NC-ND 4.0 내부 검토용, 외부 공유 금지</span>
+  </div>
+  <nav>
+    <button class="tab active" data-tab="viewer">3D 뷰어</button>
+    <button class="tab" data-tab="results">결과 표</button>
+  </nav>
+</header>
+
+<div id="status" role="status" aria-live="polite"></div>
+
+<main id="tab-viewer">
+  <aside id="side">
+    <section>
+      <h2>환자</h2>
+      <div id="patients" class="plist"></div>
+    </section>
+    <section>
+      <h2>방문 쌍 <small>(클릭하면 왼쪽 t, 오른쪽 t+1)</small></h2>
+      <table id="pairs" class="compact">
+        <thead><tr><th>쌍</th><th>간격</th><th>RECIST</th><th>PD 확률</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <section>
+      <h2>표시</h2>
+      <label class="chk"><input type="checkbox" id="show-organ" checked><span class="sw organ"></span>장기 (AtlasNet: 간, 췌장)</label>
+      <label class="chk"><input type="checkbox" id="show-expert" checked><span class="sw expert"></span>전문가 병변 마스크</label>
+      <label class="chk"><input type="checkbox" id="show-auto" checked><span class="sw auto"></span>자동 분할 마스크</label>
+      <label class="row">자동 분할 모델
+        <select id="auto-model">
+          <option value="t3l">T3L+pp (간 병변)</option>
+          <option value="t4l">T4L+pp (간+췌장 병변)</option>
+        </select>
+      </label>
+      <label class="chk"><input type="checkbox" id="show-diff"><span class="sw diff"></span>비교 모드: 일치 / 놓침 / 과분할</label>
+      <div class="legend" id="diff-legend" hidden>
+        <span><i class="c-match"></i>일치</span><span><i class="c-miss"></i>전문가만 (놓침)</span><span><i class="c-extra"></i>자동 분할만 (과분할)</span>
+      </div>
+      <label class="row">병변 불투명도 <input type="range" id="opacity" min="0.1" max="1" step="0.05" value="0.65"></label>
+      <label class="row">장기 불투명도 <input type="range" id="organ-opacity" min="0" max="0.8" step="0.05" value="0.2"></label>
+      <label class="row">보기
+        <select id="slice">
+          <option value="MULTIPLANAR">3면 + 3D</option>
+          <option value="AXIAL">축상면</option>
+          <option value="CORONAL">관상면</option>
+          <option value="SAGITTAL">시상면</option>
+          <option value="RENDER">3D만</option>
+        </select>
+      </label>
+      <label class="row">CT 창
+        <select id="win">
+          <option value="abd">복부 (W400 L40)</option>
+          <option value="liver">간 (W160 L60)</option>
+          <option value="wide">넓게 (W1200 L0)</option>
+        </select>
+      </label>
+      <label class="chk"><input type="checkbox" id="hide-ct">CT 숨기기 (3D에서 장기·병변만)</label>
+      <label class="chk"><input type="checkbox" id="clip">3D 절반 자르기</label>
+      <p class="help">클릭: 위치 지정 · 휠: 슬라이스 이동 · 3D 창 드래그: 회전 · 우클릭 드래그: 밝기/대비</p>
+    </section>
+  </aside>
+
+  <section id="views">
+    <div class="view" id="viewA">
+      <div class="vhead"><span class="vtag">왼쪽</span><select aria-label="왼쪽 방문"></select><span class="vmeta"></span></div>
+      <div class="canvas-wrap"><canvas></canvas></div>
+      <div class="vloc"></div>
+      <div class="vstats"></div>
+    </div>
+    <div class="view" id="viewB">
+      <div class="vhead"><span class="vtag">오른쪽</span><select aria-label="오른쪽 방문"></select><span class="vmeta"></span></div>
+      <div class="canvas-wrap"><canvas></canvas></div>
+      <div class="vloc"></div>
+      <div class="vstats"></div>
+    </div>
+    <div id="pairinfo"></div>
+  </section>
+</main>
+
+<main id="tab-results" hidden>
+  <div id="results"><p>불러오는 중...</p></div>
+</main>
+
+<footer>
+  환자는 P01~P06 별칭, 날짜는 첫 방문 기준 상대 일수, 판독문 원문 없음. 영상은 2.5 mm로 재표본해 화면 속 부피와 Dice는 근사값이며, 공식 수치는 "결과 표" 탭(원 해상도)을 따름.
+  뷰어: NiiVue 0.69 (BSD-2, vendor/NIIVUE_LICENSE.txt).
+</footer>
+
+<script src="vendor/niivue.umd.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

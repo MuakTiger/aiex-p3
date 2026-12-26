@@ -1,0 +1,27 @@
+# Never commit data, weights or personal/internal files (CancerVerse CC BY-NC-ND 4.0, patient-level data)
+__pycache__/
+*.pyc
+build/
+web/data/
+*.nii
+*.nii.gz
+*.nrrd
+*.dcm
+*.mha
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.onnx
+*.npz
+*.pkl
+*.parquet
+*.zip
+*.log
+.env
+.env.*
+*.pem
+*.key
+aidlc-docs/audit.md
+HANDOFF.md
+start_viewer.cmd
